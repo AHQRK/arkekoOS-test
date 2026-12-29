@@ -1,3 +1,7 @@
+# Testing
+
+This repo is for testing purposes and does not guarantee stability. 
+
 # ArkekoOS
 
 ArkekoOS is a visuals oriented, Arch-based OS built on the Hyprland compositor and Quickshell. It's designed around two core goals: visual customization and stability. This OS aims to be the best looking OS graphically, while maintaining stabibility. Its skin system is built primarily on QML, a UI language well suited to expressive, animated interfaces.
