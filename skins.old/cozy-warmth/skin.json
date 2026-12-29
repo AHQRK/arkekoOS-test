@@ -1,0 +1,22 @@
+{
+  "accent": "#d97838",
+  "surface": "#d9211611",
+  "surfaceDim": "#b8160f0b",
+  "card": "#14fff2e2",
+  "cardHover": "#24fff2e2",
+  "border": "#26f5d5b8",
+  "text": "#fff6eb",
+  "textMuted": "#cce8d5c0",
+  "radius": 22,
+  "glass": "#401a110d",
+  "glassBorder": "#26f5d5b8",
+
+  "windowBorderSize": 2,
+  "windowRounding": 10,
+  "windowBorderA": "rgba(d97838ee)",
+  "windowBorderB": "rgba(f5d5b8aa)",
+  "windowBorderInactive": "rgba(211611aa)",
+  "windowGlowSize": 4,
+  "windowGlow": "#44d97838",
+  "windowShadow": "#ee160f0b"
+}
