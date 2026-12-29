@@ -5,9 +5,9 @@ import Quickshell.Io //needed for FileView to check if user skin files exist
 Scope { //holds the skin validation checks and dynamic loaders
     id: root //identifier for quickshell
 
-    // only points to ~/.config/arkeko/skins/ when a custom user skin is active
+    // Bundled skins live in ../skins relative to this shell entry point.
     property string customFolder: ShellState.currentSkin !== "default"
-        ? Quickshell.env("HOME") + "/.config/arkeko/skins/" + ShellState.currentSkin
+        ? Quickshell.shellPath("../skins/" + ShellState.currentSkin)
         : ""
 
     // checks every required panel file ONLY when a user skin is selected
