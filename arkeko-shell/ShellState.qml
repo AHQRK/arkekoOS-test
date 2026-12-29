@@ -1,6 +1,7 @@
 pragma Singleton //this is so everything can see the functions and variables from ShellState
 import QtQuick
 import Quickshell //needed for DesktopEntries and Quickshell.env
+import Qt.labs.folderlistmodel
 import Quickshell.Io //needed for FileView
 import Quickshell.Hyprland //needed for Hyprland.dispatch and Hyprland.toplevels
 
@@ -76,10 +77,32 @@ QtObject { //main brain and function holder (zero visual ui here)
         }
     })
 
-    // reads skin.json ONLY when a user skin (not "default") is active
+    // Bundled skins live beside arkeko-shell/, in the repository's skins/ directory.
+    readonly property string skinsPath: Quickshell.shellPath("../skins")
+
+    // Only discover folders that contain a skin.json manifest.
+    property FolderListModel _skinManifests: FolderListModel {
+        folder: "file://" + root.skinsPath
+        nameFilters: ["skin.json"]
+        showFiles: true
+        showDirs: false
+    }
+
+    readonly property var skinNames: {
+        let names = ["default"]
+        for (let i = 0; i < _skinManifests.count; i++) {
+            let path = _skinManifests.get(i, "filePath")
+            let folder = path.substring(0, path.lastIndexOf("/"))
+            let name = folder.substring(folder.lastIndexOf("/") + 1)
+            if (name && !names.includes(name)) names.push(name)
+        }
+        return names
+    }
+
+    // Read the manifest from the same bundled directory used for discovery.
     property FileView _skinJsonFile: FileView {
         path: root.currentSkin !== "default"
-            ? Quickshell.env("HOME") + "/.config/arkeko/skins/" + root.currentSkin + "/skin.json"
+            ? root.skinsPath + "/" + root.currentSkin + "/skin.json"
             : ""
         watchChanges: true
         onFileChanged: reload()
@@ -110,7 +133,7 @@ QtObject { //main brain and function holder (zero visual ui here)
     readonly property var launcherResults: {
         let q = root.searchQuery.trim()
         if (q.startsWith("/skin")) {
-            return ["default", "liquid-glass", "minimal"] //quick skin options when typing /skin
+            return root.skinNames
         }
         if (q === "") return root.allApps //shows all apps if search bar is empty
         let lower = q.toLowerCase()
@@ -226,12 +249,14 @@ QtObject { //main brain and function holder (zero visual ui here)
 
     // --- SKINS & QOL ---
 
-    function setSkin(name: string): void { //returns nothing but requires name
-        root.currentSkin = name //swaps active skin live
+    function setSkin(name: string): void {
+        if (root.skinNames.includes(name)) root.currentSkin = name
     }
 
-    function skinAction(): void { //quick toggle between default and custom skin (SUPER + G)
-        root.currentSkin = (root.currentSkin === "default") ? "liquid-glass" : "default"
+    function skinAction(): void {
+        let names = root.skinNames
+        let index = names.indexOf(root.currentSkin)
+        root.currentSkin = names[(index + 1) % names.length]
     }
 
     function toggleOtd(): void { //starts or stops opentabletdriver daemon
