@@ -9,10 +9,11 @@ Scope {
     id: root
     property bool open: false
     readonly property var keys: [
+        ["Super", "Home screen"], ["Super + Tab", "Overview"], ["Super + Z / X", "Minimize / restore"], ["Super + G", "Next skin"],
         ["Super + Q", "Terminal"], ["Super + C", "Close window"], ["Super + E", "Files"],
         ["Super + V", "Float window"], ["Super + J", "Flip split"], ["Super + 1-0", "Go to desktop"],
         ["Super + Shift + 1-0", "Send window there"], ["Super + S", "Scratchpad"], ["Super + Space", "Launcher"],
-        ["Super + W", "Wallpapers"], ["Super + N", "Sidebar"], ["Super + /", "This list"], ["Super + Shift + P", "Power menu"], ["Super + I", "Customize"], ["Super + Shift + V", "Clipboard"], ["Print", "Screenshot"]
+        ["Super + W", "Wallpapers"], ["Super + N", "Sidebar"], ["Super + /", "This list"], ["Super + Shift + P", "Power menu"], ["Super + I", "Customize"], ["Super + Shift + V", "Clipboard"], ["Print", "Screenshot"], ["Shift + Print", "Copy an area"]
     ]
     IpcHandler { target: "cheatsheet"; function toggle(): void { root.open = !root.open } }
 
