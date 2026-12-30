@@ -1,3 +1,5 @@
+import Qt5Compat.GraphicalEffects
+import qs
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland //needed to see if the desktop is empty
@@ -5,7 +7,7 @@ import Quickshell.Wayland //needed for the desktop-layer PanelWindow
 import Quickshell.Io //needed to ask systemd about the tablet driver
 import Quickshell.Services.Mpris //needed for live Spotify now-playing widget
 import Quickshell.Services.UPower //needed for the battery readout
-import ".."
+import "../.."
 
 Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wayland
     PanelWindow { //ipados home screen that sits on the desktop, above the wallpaper and below windows
@@ -24,7 +26,7 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
         WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "arkeko-home"
 
-        property var player: Mpris.players.values.find(p => p.identity.toLowerCase().includes("spotify")) ?? Mpris.players.values[0] ?? null
+        property var player: Mpris.players.values.find(p => (p.identity ?? "").toLowerCase().includes("spotify")) ?? Mpris.players.values[0] ?? null
         property date now: new Date()
 
         Timer {
@@ -51,19 +53,20 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
             signal tapped()
             width: (widgets.width - 2 * widgets.spacing) / 3
             height: 160
-            radius: 28
-            color: ShellState.theme.glass
-            border.color: ShellState.theme.glassBorder
+            radius: ShellState.theme.largeRadius ?? 28
+            Glow { anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
+                width: parent.width * 0.7 }
+            color: ShellState.theme.glass ?? "#400d0f17"
+            border.width: 3; border.color: ShellState.theme.glassBorder ?? "#26ffffff"
 
             Rectangle {
                 width: 10
                 height: 10
                 radius: width/2
-                color: !active ? "grey" : ShellState.theme.accent
-                anchors.top:parent.top
-                anchors.right:parent.right
+                color: !active ? "grey" : (ShellState.theme.accent ?? "#dc143c")
+                anchors.top: parent.top
+                anchors.right: parent.right
                 anchors.margins: 20
-
             }
 
             Column {
@@ -73,7 +76,7 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
                     width: parent.width
                     elide: Text.ElideRight
                     text: title
-                    color: ShellState.theme.text
+                    color: ShellState.theme.text ?? "#ffffff"
                     font.pixelSize: 30
                     font.weight: Font.DemiBold
                 }
@@ -81,7 +84,7 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
                     width: parent.width
                     elide: Text.ElideRight
                     text: subtitle
-                    color: ShellState.theme.text
+                    color: ShellState.theme.text ?? "#ffffff"
                     opacity: 0.75
                     font.pixelSize: 14
                 }
@@ -93,7 +96,7 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
         }
 
         component StatusText: Text { //small status bar text
-            color: ShellState.theme.text
+            color: ShellState.theme.text ?? "#ffffff"
             style: Text.Raised
             styleColor: "#60000000"
             font.pixelSize: 15
@@ -122,8 +125,8 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
             }
             Widget {
                 visible: ShellState.cfg.home.showSpotify
-                title: root.player ? root.player.trackTitle : "Not Playing"
-                subtitle: root.player ? root.player.trackArtist : "Music"
+                title: root.player ? (root.player.trackTitle ?? "Not Playing") : "Not Playing"
+                subtitle: root.player ? (root.player.trackArtist ?? "Music") : "Music"
                 onTapped: if (root.player) root.player.togglePlaying()
             }
             Widget {
@@ -147,7 +150,7 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
                 leftMargin: parent.width * 0.07
                 rightMargin: parent.width * 0.07
             }
-            readonly property int columns: ShellState.cfg.home.columns
+            readonly property int columns: Math.max(1, ShellState.cfg.home.columns ?? 1)
             readonly property int rows: Math.max(1, Math.floor(height / 140))
             readonly property int perPage: columns * rows
 
@@ -188,11 +191,13 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
                                 width: 88
                                 height: 88
                                 radius: 21
-                                scale: tap.pressed ? 0.9 : 1
-                                Behavior on scale { NumberAnimation { duration: 90 } }
+                                scale: tap.pressed ? 0.9 : tap.containsMouse ? 1.14 : 1
+                                Behavior on scale { NumberAnimation { duration: 220 * (ShellState.theme.animScale ?? 1); easing.type: Easing.OutBack } }
+                                border.width: 3
+                                border.color: ShellState.theme.tileBorder ?? "#26ffffff"
                                 gradient: Gradient {
-                                    GradientStop { position: 0; color: "#ffffff" }
-                                    GradientStop { position: 1; color: "#dfe1e8" }
+                                    GradientStop { position: 0; color: ShellState.theme.tileTop ?? "#ffffff" }
+                                    GradientStop { position: 1; color: ShellState.theme.tileBottom ?? "#dfe1e8" }
                                 }
 
                                 Image {
@@ -200,10 +205,11 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
                                     width: 68
                                     height: 68
                                     sourceSize: Qt.size(136, 136)
-                                    source: Quickshell.iconPath(modelData.icon, "application-x-executable")
+                                    source: Quickshell.iconPath(modelData.icon || "application-x-executable", "application-x-executable")
                                 }
                                 MouseArea {
                                     id: tap
+                                    hoverEnabled: true
                                     anchors.fill: parent
                                     onClicked: ShellState.launchApp(modelData)
                                 }
@@ -213,7 +219,7 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
                                 text: modelData.name
-                                color: ShellState.theme.text
+                                color: ShellState.theme.text ?? "#ffffff"
                                 style: Text.Raised
                                 styleColor: "#80000000"
                                 font.pixelSize: 13
@@ -239,7 +245,7 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
                     width: 8
                     height: 8
                     radius: 4
-                    color: index === pages.currentIndex ? ShellState.theme.text : ShellState.theme.textMuted
+                    color: index === pages.currentIndex ? (ShellState.theme.text ?? "#ffffff") : (ShellState.theme.textMuted ?? "#ccffffff")
                 }
             }
         }
@@ -249,11 +255,11 @@ Scope { //needed so Loader inside SkinLoader can mount PanelWindow cleanly on Wa
             width: 110
             height: 30
             radius: 15
-            color: ShellState.theme.glass
+            color: ShellState.theme.glass ?? "#400d0f17"
             Text {
                 anchors.centerIn: parent
                 text: "Search"
-                color: ShellState.theme.text
+                color: ShellState.theme.text ?? "#ffffff"
                 font.pixelSize: 13
             }
             MouseArea {

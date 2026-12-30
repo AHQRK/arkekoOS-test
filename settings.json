@@ -1,0 +1,12 @@
+{
+  "skin": "default",
+  "dock": {
+    "pinnedApps": [
+      "osu-lazer",
+      "com.spotify.Client",
+      "firefox",
+      "kitty",
+      "kate"
+    ]
+  }
+}

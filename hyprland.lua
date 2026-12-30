@@ -56,7 +56,7 @@ local gameTearing = false -- true = lower input lag in fullscreen games, but the
 -- Or execute your favorite apps at launch like this:
 --
 hl.on("hyprland.start", function () 
-    hl.exec_cmd("qs -p /arkeko-shell/Shell.qml")
+    hl.exec_cmd("qs --no-duplicate -p /arkeko-shell/Shell.qml")
     hl.exec_cmd("hyprpaper") -- wallpaper, set up in hyprpaper.conf
     hl.exec_cmd("systemctl --user start opentabletdriver")
     hl.exec_cmd("systemctl --user start hyprpolkitagent.service")
@@ -292,7 +292,7 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.exec_cmd([==[ [ "$(qs -p /arkeko-shell/Shell.qml ipc call preview close)" = closed ] || hyprctl dispatch 'hl.dsp.window.close()' ]==]))
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
@@ -332,8 +332,8 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+; qs -p /arkeko-shell/Shell.qml ipc call osd light"),                  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-; qs -p /arkeko-shell/Shell.qml ipc call osd light"),                  { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
@@ -427,7 +427,7 @@ hl.bind("CTRL + Super_L", hl.dsp.exec_cmd(basecmd .. "overview"), { release = tr
 
 -- for screenshots
 
-hl.bind("Print", hl.dsp.exec_cmd([[mkdir -p ~/Pictures && grim ~/Pictures/arkeko_$(date +%s).png ]]))
+hl.bind("Print", hl.dsp.exec_cmd([[qs -p /arkeko-shell/Shell.qml ipc call shot take || { mkdir -p ~/Pictures && grim ~/Pictures/arkeko_$(date +%s).png; }]]))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd([[grim -g "$(slurp)" - | wl-copy]]))
 
 -- keep hidden windows drawing so overview previews stay live
@@ -459,3 +459,13 @@ hl.layer_rule({
     blur  = true,
     ignore_alpha = 0.1,
 })
+
+-- arkeko shortcuts
+hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /arkeko-shell/Shell.qml ipc call wallpapers toggle"))
+hl.bind("SUPER + N", hl.dsp.exec_cmd("qs -p /arkeko-shell/Shell.qml ipc call sidebar toggle"))
+hl.bind("SUPER + slash", hl.dsp.exec_cmd("qs -p /arkeko-shell/Shell.qml ipc call cheatsheet toggle"))
+hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("qs -p /arkeko-shell/Shell.qml ipc call power toggle"))
+hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("qs -p /arkeko-shell/Shell.qml ipc call clipboard toggle"))
+hl.on("hyprland.start", function () hl.exec_cmd("wl-paste --watch cliphist store") end)
+pcall(dofile, os.getenv("HOME") .. "/.config/arkeko/window.lua") -- skin border colors
+hl.bind("SUPER + I", hl.dsp.exec_cmd("qs -p /arkeko-shell/Shell.qml ipc call customize toggle"))
