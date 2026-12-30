@@ -27,38 +27,9 @@ PanelWindow { //full screen search, same look as the home screen
         searchInput.forceActiveFocus()
     }
 
-    component AppTile: Rectangle { //the same white icon tile as home
-        id: tile
-        property string icon
-        signal tapped()
-
-        width: 88
-        height: 88
-        radius: 21
-        scale: tap.pressed ? 0.9 : 1
-        Behavior on scale { NumberAnimation { duration: 90 } }
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#ffffff" }
-            GradientStop { position: 1; color: "#dfe1e8" }
-        }
-
-        Image {
-            anchors.centerIn: parent
-            width: 68
-            height: 68
-            sourceSize: Qt.size(136, 136)
-            source: Quickshell.iconPath(tile.icon, "application-x-executable")
-        }
-        MouseArea {
-            id: tap
-            anchors.fill: parent
-            onClicked: tile.tapped()
-        }
-    }
-
     Rectangle {
         anchors.fill: parent
-        color: ShellState.theme.surfaceDim
+        color: ShellState.theme.surfaceDim ?? "#b80d0f17"
         Keys.onEscapePressed: ShellState.closeAll()
 
         MouseArea { //clicking empty space closes
@@ -69,11 +40,11 @@ PanelWindow { //full screen search, same look as the home screen
         Rectangle { //glass search pill
             id: searchBox
             anchors { top: parent.top; topMargin: 48; horizontalCenter: parent.horizontalCenter }
-            width: 420
+            width: ShellState.cfg.launcher.width
             height: 46
             radius: 23
-            color: ShellState.theme.glass
-            border.color: ShellState.theme.glassBorder
+            color: ShellState.theme.glass ?? "#400d0f17"
+            border.color: ShellState.theme.glassBorder ?? "#26ffffff"
 
             TextInput {
                 id: searchInput
@@ -82,7 +53,7 @@ PanelWindow { //full screen search, same look as the home screen
                 anchors.rightMargin: 20
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                color: ShellState.theme.text
+                color: ShellState.theme.text ?? "#ffffff"
                 font.pixelSize: 16
                 onTextChanged: ShellState.searchQuery = text
                 onAccepted: ShellState.submitSearch()
@@ -91,7 +62,7 @@ PanelWindow { //full screen search, same look as the home screen
                 anchors.centerIn: parent
                 visible: searchInput.text === ""
                 text: "Search"
-                color: ShellState.theme.textMuted
+                color: ShellState.theme.textMuted ?? "#ccffffff"
                 font.pixelSize: 16
             }
         }
@@ -109,7 +80,7 @@ PanelWindow { //full screen search, same look as the home screen
                 rightMargin: parent.width * 0.07
             }
             clip: true
-            cellWidth: width / ShellState.cfg.home.columns
+            cellWidth: width / Math.max(1, ShellState.cfg.home.columns)
             cellHeight: 140
             boundsBehavior: Flickable.StopAtBounds
             model: ShellState.launcherResults //apps, or skin names after /skin
@@ -142,7 +113,7 @@ PanelWindow { //full screen search, same look as the home screen
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: isSkin ? modelData : modelData.name
-                        color: ShellState.theme.text
+                        color: ShellState.theme.text ?? "#ffffff"
                         style: Text.Raised
                         styleColor: "#80000000"
                         font.pixelSize: 13

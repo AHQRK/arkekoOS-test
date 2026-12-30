@@ -7,6 +7,8 @@ import Quickshell.Hyprland //needed for Hyprland.dispatch and Hyprland.toplevels
 QtObject { //main brain and function holder (zero visual ui here)
     id: root //identifier for Quickshell
 
+    readonly property string skinsRoot: Quickshell.env("HOME") + "/.config/arkeko/skins"
+
     // menu open/close states
     readonly property bool homeOpen: Hyprland.focusedWorkspace?.name === "home" //true whenever you are on the home desktop
     readonly property bool fullscreen: Hyprland.focusedWorkspace?.hasFullscreen ?? false //a fullscreen app or game is in front
@@ -78,9 +80,10 @@ QtObject { //main brain and function holder (zero visual ui here)
 
     // reads skin.json ONLY when a user skin (not "default") is active
     property FileView _skinJsonFile: FileView {
-        path: root.currentSkin !== "default"
-            ? Quickshell.env("HOME") + "/.config/arkeko/skins/" + root.currentSkin + "/skin.json"
+        path: (root.currentSkin !== "default" && root.currentSkin !== "")
+            ? root.skinsRoot + "/" + root.currentSkin + "/skin.json"
             : ""
+        blockLoading: true
         watchChanges: true
         onFileChanged: reload()
     }
@@ -93,24 +96,88 @@ QtObject { //main brain and function holder (zero visual ui here)
         onFileChanged: reload()
     }
 
+    onCurrentSkinChanged: {
+        if (root.currentSkin !== "default" && root.currentSkin !== "") {
+            _skinJsonFile.reload()
+        }
+    }
+
     function readJson(file: var): var {
         try {
+            if (!file || !file.loaded) return {}
             return JSON.parse(file.text())
         } catch (e) {
             return {} //missing file or a typo while editing
         }
     }
 
-    // default skin first, then whatever the active skin changes
-    readonly property var theme: Object.assign({},
+    function mergeDeep(base: var, override: var): var {
+        if (!override || typeof override !== "object" || Array.isArray(override)) {
+            return override !== undefined ? override : base
+        }
+        const out = Object.assign({}, base)
+        for (const key of Object.keys(override)) {
+            const val = override[key]
+            if (val && typeof val === "object" && !Array.isArray(val)
+                && out[key] && typeof out[key] === "object" && !Array.isArray(out[key])) {
+                out[key] = root.mergeDeep(out[key], val)
+            } else {
+                out[key] = val
+            }
+        }
+        return out
+    }
+
+    // default skin first, then whatever the active user skin changes (deep-merged)
+    readonly property var theme: root.mergeDeep(
         root.readJson(_defaultSkinFile),
-        root.currentSkin !== "default" && _skinJsonFile.loaded ? root.readJson(_skinJsonFile) : {})
+        root.currentSkin !== "default" && root.currentSkin !== "" ? root.readJson(_skinJsonFile) : {}
+    )
+
+    // skin folders actually present in ~/.config/arkeko/skins/
+    property var userSkins: []
+    readonly property var skinNames: ["default"].concat(userSkins)
+    property bool _rescanQueued: false
+
+    property Process _skinScan: Process {
+        running: true
+        command: [
+            "sh", "-c",
+            "mkdir -p \"$1\" && find -L \"$1\" -mindepth 1 -maxdepth 1 -type d -printf '%f\\n'",
+            "_",
+            root.skinsRoot
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.userSkins = text
+                    .split("\n")
+                    .map(n => n.trim())
+                    .filter(n => n !== "" && n !== "default")
+                    .sort()
+            }
+        }
+        onExited: () => {
+            if (root._rescanQueued) {
+                root._rescanQueued = false
+                root._skinScan.running = true
+            }
+        }
+    }
+
+    function refreshSkins(): void {
+        if (_skinScan.running) {
+            root._rescanQueued = true
+            return
+        }
+        _skinScan.running = true
+    }
 
     // filtered results for the launcher (handles /skin commands or normal app search)
     readonly property var launcherResults: {
         let q = root.searchQuery.trim()
         if (q.startsWith("/skin")) {
-            return ["default", "liquid-glass", "minimal"] //quick skin options when typing /skin
+            let term = q.slice(5).replace(/"/g, "").trim().toLowerCase()
+            return root.skinNames.filter(n => n.toLowerCase().includes(term))
         }
         if (q === "") return root.allApps //shows all apps if search bar is empty
         let lower = q.toLowerCase()
@@ -142,6 +209,7 @@ QtObject { //main brain and function holder (zero visual ui here)
         root.launcherOpen = !root.launcherOpen
         if (root.launcherOpen) {
             root.searchQuery = "" //clears old search text every time launcher opens
+            root.refreshSkins() //picks up newly added skin folders
             root.overviewOpen = false
         }
     }
@@ -197,14 +265,14 @@ QtObject { //main brain and function holder (zero visual ui here)
         root.closeAll()
     }
 
-
     // --- LAUNCHER & SLASH COMMANDS ---
 
     function submitSearch(): void { //runs when pressing Enter in the launcher
         let q = root.searchQuery.trim()
         if (q.startsWith("/skin ")) {
-            let name = q.replace("/skin ", "").replace(/"/g, "").trim() //strips /skin and quotes
-            if (name !== "") root.setSkin(name)
+            let term = q.slice(5).replace(/"/g, "").trim() //strips /skin and quotes
+            let name = root.skinNames.includes(term) ? term : root.launcherResults[0]
+            if (term !== "" && name) root.setSkin(name) //only switches to a skin that exists
             root.closeAll()
             return
         }
@@ -230,8 +298,10 @@ QtObject { //main brain and function holder (zero visual ui here)
         root.currentSkin = name //swaps active skin live
     }
 
-    function skinAction(): void { //quick toggle between default and custom skin (SUPER + G)
-        root.currentSkin = (root.currentSkin === "default") ? "liquid-glass" : "default"
+    function skinAction(): void { //cycles through default and every installed skin (SUPER + G)
+        let names = root.skinNames
+        root.currentSkin = names[(names.indexOf(root.currentSkin) + 1) % names.length]
+        root.refreshSkins()
     }
 
     function toggleOtd(): void { //starts or stops opentabletdriver daemon
