@@ -21,7 +21,7 @@ Rectangle { //the white ipados app icon tile, shared by home and launcher
         width: 68
         height: 68
         sourceSize: Qt.size(136, 136)
-        source: Quickshell.iconPath(root.icon, "application-x-executable")
+        source: root.icon ? Quickshell.iconPath(root.icon, "application-x-executable") : Quickshell.iconPath("application-x-executable")
     }
     MouseArea {
         id: tap

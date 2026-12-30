@@ -30,7 +30,7 @@ PanelWindow { //full screen app switcher with live window cards
     Rectangle {
         id: background
         anchors.fill: parent
-        color: ShellState.theme.surfaceDim
+        color: ShellState.theme.surfaceDim ?? "#b80d0f17"
         Keys.onEscapePressed: ShellState.closeAll()
 
         MouseArea { //clicking empty space closes
@@ -42,7 +42,7 @@ PanelWindow { //full screen app switcher with live window cards
             anchors.centerIn: parent
             visible: cards.count === 0
             text: "No open windows"
-            color: ShellState.theme.textMuted
+            color: ShellState.theme.textMuted ?? "#ccffffff"
             font.pixelSize: 16
         }
 
@@ -74,8 +74,8 @@ PanelWindow { //full screen app switcher with live window cards
                     anchors { top: parent.top; left: parent.left; right: parent.right; margins: 14 }
                     height: parent.height - 56
                     radius: 28
-                    color: ShellState.theme.glass
-                    border.color: card.modelData.activated ? ShellState.theme.accent : ShellState.theme.glassBorder
+                    color: ShellState.theme.glass ?? "#400d0f17"
+                    border.color: card.modelData.activated ? (ShellState.theme.accent ?? "#dc143c") : (ShellState.theme.glassBorder ?? "#26ffffff")
                     border.width: card.modelData.activated ? 2 : 1
                     scale: tap.pressed ? 0.96 : 1
                     Behavior on scale { NumberAnimation { duration: 90 } }
@@ -85,7 +85,7 @@ PanelWindow { //full screen app switcher with live window cards
                         anchors.centerIn: parent
                         constraintSize: Qt.size(glass.width - 24, glass.height - 24)
                         captureSource: root.visible ? card.modelData.wayland : null
-                        live: true
+                        live: root.visible
                     }
                     Image { //shown until the first frame arrives
                         anchors.centerIn: parent
@@ -93,7 +93,7 @@ PanelWindow { //full screen app switcher with live window cards
                         width: 68
                         height: 68
                         sourceSize: Qt.size(136, 136)
-                        source: Quickshell.iconPath(card.icon, "application-x-executable")
+                        source: card.icon ? Quickshell.iconPath(card.icon, "application-x-executable") : Quickshell.iconPath("application-x-executable")
                     }
                 }
 
@@ -102,7 +102,7 @@ PanelWindow { //full screen app switcher with live window cards
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: card.modelData.title
-                    color: ShellState.theme.text
+                    color: ShellState.theme.text ?? "#ffffff"
                     style: Text.Raised
                     styleColor: "#80000000"
                     font.pixelSize: 13
