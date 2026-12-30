@@ -7,10 +7,10 @@ stamp=$(date +%Y%m%d-%H%M%S)
 backup="$HOME/.arkeko-backup-$stamp"
 mkdir -p "$backup"
 
-sudo pacman -S --needed quickshell hyprland hyprpaper hyprlock hyprsunset hyprpolkitagent \
+sudo pacman -S --needed quickshell hyprland hyprpaper hyprsunset hyprpolkitagent \
     kitty dolphin rofi qt6-5compat python curl file matugen \
-    brightnessctl networkmanager bluez bluez-utils upower pipewire wireplumber playerctl \
-    grim slurp wl-clipboard cliphist libnotify ttf-nerd-fonts-symbols
+    brightnessctl networkmanager bluez bluez-utils upower pipewire wireplumber playerctl inxi entr \
+    grim slurp wl-clipboard cliphist libnotify ttf-nerd-fonts-symbols ttf-dejavu
 
 # keep a copy of anything we are about to replace
 save() { if [ -e "$1" ]; then cp -r "$1" "$backup/"; fi; }
@@ -29,22 +29,6 @@ fi
 
 cp hyprland.lua "$HOME/.config/hypr/hyprland.lua"
 [ -f "$HOME/.config/hypr/hyprpaper.conf" ] || cp hyprpaper.conf "$HOME/.config/hypr/"
-if [ ! -f "$HOME/.config/hypr/hyprlock.conf" ]; then
-    cat > "$HOME/.config/hypr/hyprlock.conf" <<'LOCK'
-background {
-    path = screenshot
-    blur_passes = 3
-    brightness = 0.6
-}
-input-field {
-    size = 280, 52
-    position = 0, -40
-    halign = center
-    valign = center
-}
-LOCK
-fi
-
 grep -qx "include arkeko-colors.conf" "$HOME/.config/kitty/kitty.conf" 2>/dev/null \
     || printf '\ninclude arkeko-colors.conf\n' >> "$HOME/.config/kitty/kitty.conf"
 grep -q "^background_opacity" "$HOME/.config/kitty/kitty.conf" \
