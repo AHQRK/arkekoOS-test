@@ -142,6 +142,6 @@ grep -qx "include arkeko-colors.conf" "$HOME/.config/kitty/kitty.conf" 2>/dev/nu
 grep -q "^background_opacity" "$HOME/.config/kitty/kitty.conf" \
     || echo "background_opacity 0.85" >> "$HOME/.config/kitty/kitty.conf"
 
-sudo systemctl enable --now bluetooth || echo "Bluetooth service not started."
+sudo systemctl enable --now networkmanager bluetooth || echo "Bluetooth service not started."
 
 echo "Done. Old files are in $backup. Log out and back in."
