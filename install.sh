@@ -9,7 +9,7 @@ mkdir -p "$backup"
 
 sudo pacman -S --needed quickshell hyprland hyprpaper hyprlock hyprsunset hyprpolkitagent \
     kitty dolphin rofi qt6-5compat python curl file matugen \
-    brightnessctl networkmanager bluez bluez-utils upower pipewire wireplumber playerctl inxi entr \
+    brightnessctl networkmanager bluez bluez-utils upower pipewire pipewire-pulse wireplumber playerctl inxi entr \
     grim slurp wl-clipboard cliphist libnotify ttf-nerd-fonts-symbols ttf-dejavu xdg-utils
 
 # keep a copy of anything we are about to replace
