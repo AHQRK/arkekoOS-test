@@ -160,3 +160,13 @@ practically tested beyond this because of performance issues with my virtual mac
 I'm a solo developer, so this project is heavily AI-assisted, and most of the documentation will be AI-written. Without AI, it would take much longer to build. I test AI-generated code and look for bugs before pushing it. If you're opposed to AI, I plan to eventually make an AI-free version of this OS. For now, though, most of the code will be heavily AI-assisted to save time, including some time for testing and debugging.
 
 All bug reports are welcome!
+
+## Install
+
+On Arch with Hyprland:
+
+    git clone <this repo> arkeko
+    bash arkeko/install.sh
+
+It backs up what it replaces. Put a picture in ~/Wallpapers, then log out and back in.
+Press Super + / for the shortcuts.

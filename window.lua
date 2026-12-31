@@ -1,0 +1,1 @@
+hl.config({ general = { border_size = 1, col = { active_border = { colors = { 'rgba(ffb598ee)', 'rgba(efbe79ee)' }, angle = 45 }, inactive_border = 'rgba(55433c66)' } }, decoration = { rounding = 12, shadow = { range = 20, color = 0x0effb598, color_inactive = 0x55140c06 } } })
