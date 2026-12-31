@@ -56,7 +56,7 @@ grep -qx "include arkeko-colors.conf" "$HOME/.config/kitty/kitty.conf" 2>/dev/nu
 grep -q "^background_opacity" "$HOME/.config/kitty/kitty.conf" \
     || echo "background_opacity 0.85" >> "$HOME/.config/kitty/kitty.conf"
 
-sudo systemctl enable --now networkmanger bluetooth || echo "Bluetooth service not started."
+sudo systemctl enable --now networkmanager bluetooth || echo "Bluetooth service not started."
 
 # AUR packages (builds yay first, since a fresh install doesn't have it)
 if ! command -v yay >/dev/null; then
